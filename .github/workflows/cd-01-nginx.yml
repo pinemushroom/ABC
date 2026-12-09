@@ -1,0 +1,20 @@
+name: "CD 01 - Nginx Deployment"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 5
+    steps:
+      - name: Check Docker
+        run: docker version
+      - name: Pull Nginx Image
+        run: docker pull nginx:alpine
+      - name: Remove Old Container
+        run: docker rm -f cd-nginx 2>/dev/null || true
+      - name: Deploy Nginx Container
+        run: docker run -d --name cd-nginx --restart unless-stopped -p 10.10.10.40:8101:80 nginx:alpine
+      - name: Check Container
+        run: docker ps --filter name=cd-nginx
